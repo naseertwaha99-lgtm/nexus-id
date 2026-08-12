@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: nexus-id
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false

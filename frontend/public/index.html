@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus ID | Liquid Glass Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="liquid-container">
+  <div class="blob"></div><div class="blob"></div><div class="blob"></div>
+</div>
+
+<input type="file" id="file-picker" multiple accept="*/*">
+
+<div class="msg-detail-overlay" id="msgDetailOverlay" onclick="closeMsgDetail(event)">
+  <div class="msg-detail-card">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div class="msg-detail-av" id="md-av"></div>
+      <div>
+        <div class="msg-detail-from" id="md-from"></div>
+        <div class="msg-detail-time" id="md-time"></div>
+      </div>
+    </div>
+    <div class="msg-detail-body" id="md-body"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary" onclick="closeMsgDetail()">Close</button>
+      <button class="msg-detail-close" onclick="replySimulate()"><i class="ti ti-arrow-back-up" style="margin-right:5px;vertical-align:middle;"></i>Simulate Reply</button>
+    </div>
+  </div>
+</div>
+
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <h3 style="font-family:'Syne';font-weight:800;font-size:1.4rem;margin-bottom:6px;">Edit Profile Card</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Changes broadcast instantly across all dashboard panels.</p>
+    <div class="modal-label">Full Name</div><input type="text" id="edit-name" placeholder="Your full name">
+    <div class="modal-label">Professional Role</div><input type="text" id="edit-role" placeholder="Title · Specialty">
+    <div class="modal-label">Location</div><input type="text" id="edit-loc" placeholder="City, Country">
+    <div class="modal-label">Email</div><input type="email" id="edit-email" placeholder="you@domain.com">
+    <div style="display:flex;gap:12px;margin-top:24px;align-items:center;">
+      <button class="btn-primary" onclick="saveProfile()" style="flex:1">Save Changes</button>
+      <button onclick="closeModal()" style="background:transparent;color:white;border:none;cursor:pointer;font-weight:600;font-size:13px;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg">Saved</span></div>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">N</div>
+      <div><div class="logo-name">Nexus ID</div><div class="logo-badge">Liquid Glass</div></div>
+    </div>
+    <div class="nav">
+      <button class="nav-item on" onclick="show('home',this)">
+        <div class="nav-icon"><i class="ti ti-layout-dashboard"></i></div><span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="show('profile',this)">
+        <div class="nav-icon"><i class="ti ti-id-badge"></i></div><span class="nav-label">My Profile</span>
+      </button>
+      <button class="nav-item" onclick="show('inbox',this)">
+        <div class="nav-icon"><i class="ti ti-inbox"></i></div><span class="nav-label">Inbox</span>
+        <span id="nav-unread-badge" style="margin-left:auto;background:var(--liquid-2);color:#fff;font-size:10px;font-weight:700;border-radius:20px;padding:2px 7px;display:none;"></span>
+      </button>
+      <button class="nav-item" onclick="show('contacts',this)">
+        <div class="nav-icon"><i class="ti ti-users"></i></div><span class="nav-label">Contacts</span>
+      </button>
+      <button class="nav-item" onclick="show('analytics',this)">
+        <div class="nav-icon"><i class="ti ti-chart-bar"></i></div><span class="nav-label">Analytics</span>
+      </button>
+      <button class="nav-item" onclick="show('files',this)">
+        <div class="nav-icon"><i class="ti ti-folder-filled"></i></div><span class="nav-label">File Vault</span>
+      </button>
+      <div style="height:1px;background:var(--glass-border);margin:15px 0;"></div>
+      <button class="nav-item ai-item" onclick="show('ai',this)">
+        <div class="nav-icon"><i class="ti ti-sparkles"></i></div><span class="nav-label">AI Assistant</span>
+      </button>
+      <button class="nav-item" onclick="show('settings',this)">
+        <div class="nav-icon"><i class="ti ti-settings-2"></i></div><span class="nav-label">Settings</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-av" id="footer-initial">N</div>
+        <div>
+          <div id="footer-name" style="font-size:13px;font-weight:700;">Naseer</div>
+          <div id="footer-plan" style="font-size:11px;color:var(--muted);">Free Engine Tier</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="show('inbox',document.querySelector('[onclick*=inbox]'))">
+          <i class="ti ti-bell"></i><div class="notif-dot" id="notif-dot"></div>
+        </div>
+        <div class="icon-btn" onclick="show('profile',document.querySelector('[onclick*=profile]'))"><i class="ti ti-share"></i></div>
+        <div class="user-av" id="topbar-avatar" onclick="show('settings',document.querySelector('[onclick*=settings]'))" style="cursor:pointer;background:linear-gradient(135deg,var(--liquid-1),var(--liquid-3))">N</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="screen on" id="s-home">
+        <div class="page-head">
+          <div class="page-title" id="dash-greeting">System Active, Naseer</div>
+          <div class="page-sub">Your card activity at a glance</div>
+        </div>
+        <div class="stat-grid">
+          <div class="glass-card stat-card c-purple" onclick="bumpStat('scans')">
+            <div class="stat-icon"><i class="ti ti-scan"></i></div>
+            <div class="stat-label">Card Scans</div>
+            <div class="stat-num" id="stat-scans">0</div>
+            <div class="stat-badge badge-up">+12% this week</div>
+          </div>
+          <div class="glass-card stat-card c-pink" onclick="bumpStat('messages')">
+            <div class="stat-icon"><i class="ti ti-message-dots"></i></div>
+            <div class="stat-label">Messages</div>
+            <div class="stat-num" id="stat-messages">0</div>
+            <div class="stat-badge badge-new" id="stat-unread">0 unread</div>
+          </div>
+          <div class="glass-card stat-card c-green" onclick="bumpStat('filesShared')">
+            <div class="stat-icon"><i class="ti ti-files"></i></div>
+            <div class="stat-label">Files Shared</div>
+            <div class="stat-num" id="stat-files">0</div>
+            <div class="stat-badge badge-up">+2 downloads</div>
+          </div>
+          <div class="glass-card stat-card c-amber" onclick="bumpStat('profileViews')">
+            <div class="stat-icon"><i class="ti ti-eye"></i></div>
+            <div class="stat-label">Profile Views</div>
+            <div class="stat-num" id="stat-views">0</div>
+            <div class="stat-badge badge-up">+5% this week</div>
+          </div>
+        </div>
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="font-family:'Syne';font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="ti ti-inbox" style="color:var(--liquid-3)"></i> Recent Inbox</h3>
+            <span style="font-size:12px;color:var(--liquid-3);cursor:pointer;font-weight:700;" onclick="show('inbox',document.querySelector('[onclick*=inbox]'))">View All →</span>
+          </div>
+          <div id="dashboard-inbox-list"></div>
+        </div>
+        <div class="glass-card">
+          <div class="stor-top">
+            <span class="stor-label"><i class="ti ti-cloud" style="color:var(--liquid-3)"></i> Cloud Space</span>
+            <span class="stor-val" id="dash-stor-text">0 MB / 1 GB</span>
+          </div>
+          <div class="stor-bar-bg"><div class="stor-bar" id="dash-stor-bar"></div></div>
+          <div class="stor-hint">Free Engine Tier · <span style="color:var(--liquid-1);cursor:pointer;font-weight:700;" onclick="show('settings',document.querySelector('[onclick*=settings]'))">Upgrade to Premium (8 GB) →</span></div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="screen" id="s-profile">
+        <div class="page-head">
+          <div class="page-title">Digital NFC Profile</div>
+          <div class="page-sub">Your digital business card</div>
+        </div>
+        <div class="glass-card profile-hero">
+          <div class="hero-av" id="disp-initial">N</div>
+          <div class="hero-info" style="flex:1;">
+            <div class="hero-name" id="disp-name">Naseer</div>
+            <div class="hero-role" id="disp-role">Developer · Entrepreneur</div>
+            <div class="hero-btns">
+              <button class="btn-primary" onclick="downloadVCF()"><i class="ti ti-download-circle" style="vertical-align:middle;margin-right:4px;"></i>Save Contact</button>
+              <button class="btn-ghost" onclick="openEditModal()"><i class="ti ti-edit" style="vertical-align:middle;margin-right:4px;"></i>Edit Layout</button>
+            </div>
+          </div>
+          <div class="hero-qr" id="qrcode"></div>
+        </div>
+        <div class="links-grid" id="profile-links-grid"></div>
+      </div>
+
+      <!-- INBOX -->
+      <div class="screen" id="s-inbox">
+        <div class="page-head">
+          <div class="page-title">Inbox Channels</div>
+          <div class="page-sub">Click any message to read and mark as read</div>
+        </div>
+        <div class="glass-card" style="padding:0;overflow:hidden;">
+          <div class="table-head">
+            <span style="flex:1.5;padding-left:16px;">Contact</span>
+            <span style="flex:2.5;">Message</span>
+            <span style="flex:1;text-align:right;padding-right:16px;">Time</span>
+          </div>
+          <div id="full-inbox-list"></div>
+          <div class="compose-area">
+            <div class="compose-toggle" onclick="toggleCompose()">
+              <i class="ti ti-pencil-plus"></i> Simulate Inbound Message
+              <i class="ti ti-chevron-down" id="compose-chevron" style="margin-left:auto;font-size:14px;transition:.2s;"></i>
+            </div>
+            <div class="compose-form" id="compose-form">
+              <div class="compose-row">
+                <input class="compose-input" id="compose-name" placeholder="Sender Name (e.g. Jane Doe)" type="text">
+                <input class="compose-input" id="compose-time" placeholder="Time label (e.g. Just now)" type="text">
+              </div>
+              <div class="compose-row">
+                <input class="compose-input" id="compose-msg" placeholder="Message content..." type="text" style="flex:3;">
+                <button class="compose-send" onclick="injectMessage()"><i class="ti ti-send" style="vertical-align:middle;margin-right:4px;"></i>Inject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACTS -->
+      <div class="screen" id="s-contacts">
+        <div class="page-head">
+          <div class="page-title">Network Contacts</div>
+          <div class="page-sub">Your professional network</div>
+        </div>
+        <div class="add-contact-form">
+          <h4><i class="ti ti-user-plus"></i> Add New Contact</h4>
+          <div class="form-row">
+            <input class="form-input" id="c-name" placeholder="Full Name" type="text" oninput="previewInitials()">
+            <input class="form-input" id="c-role" placeholder="Operational Role / Title" type="text">
+          </div>
+          <div class="form-row">
+            <select class="form-select" id="c-tier">
+              <option value="Partner">Partner</option>
+              <option value="Client">Client</option>
+              <option value="Developer">Developer</option>
+              <option value="Enterprise">Enterprise</option>
+            </select>
+            <div style="display:flex;align-items:center;gap:10px;flex:1;">
+              <div id="initials-preview" style="width:40px;height:40px;border-radius:50%;background:rgba(127,119,221,.2);display:flex;align-items:center;justify-content:center;font-family:'Syne';font-weight:800;font-size:14px;color:var(--liquid-1);flex-shrink:0;">?</div>
+              <button class="vault-btn" onclick="addContact()" style="flex:1;justify-content:center;">Add to Network</button>
+            </div>
+          </div>
+        </div>
+        <div class="contacts-grid" id="contacts-grid"></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="screen" id="s-analytics">
+        <div class="page-head">
+          <div class="page-title">Telemetry & Analytics</div>
+          <div class="page-sub">Your scan activity over the past week</div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-family:'Syne';font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--liquid-3);display:flex;align-items:center;gap:8px;"><i class="ti ti-chart-dots-3"></i> Weekly Scan Frequency</h4>
+          <div class="bars" id="analytics-bars-container"></div>
+        </div>
+        <div class="glass-card">
+          <div style="font-family:'Syne';font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--liquid-3);margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i class="ti ti-sparkles"></i> Insight Summary</div>
+          <div id="analytics-insight"></div>
+        </div>
+      </div>
+
+      <!-- FILE VAULT -->
+      <div class="screen" id="s-files">
+        <div class="page-head">
+          <div class="page-title">Secure File Vault</div>
+          <div class="page-sub">Secure storage for your files and documents</div>
+        </div>
+        <div class="glass-card">
+          <div class="stor-top">
+            <span class="stor-label"><i class="ti ti-database" style="color:var(--liquid-3)"></i> Storage Used</span>
+            <span class="stor-val" id="vault-stor-text">0 MB / 1 GB</span>
+          </div>
+          <div class="stor-bar-bg"><div class="stor-bar" id="vault-stor-bar"></div></div>
+        </div>
+        <div class="glass-card vault-drop-zone" id="vault-drop-zone">
+          <i class="ti ti-cloud-upload"></i>
+          <p>Drag & drop files here to upload to vault</p>
+          <small>Supports all file types · Storage calculates automatically</small>
+          <div class="vault-actions">
+            <button class="vault-btn" onclick="document.getElementById('file-picker').click()"><i class="ti ti-folder-open"></i> Browse Files</button>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:0;overflow:hidden;" id="vault-table-card">
+          <div id="files-table-container"></div>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="screen" id="s-ai">
+        <div class="ai-screen">
+          <div class="ai-hero">
+            <div class="ai-orb"><i class="ti ti-sparkles"></i></div>
+            <div style="flex:1;">
+              <div class="ai-title">Nexus AI Assistant</div>
+              <div class="ai-desc">Ask questions about your messages, files, contacts, and analytics. Add an API key in Settings for cloud AI.</div>
+              <div class="ai-badges">
+                <span class="ai-badge data"><i class="ti ti-database"></i> Live Data</span>
+                <span class="ai-badge" id="ai-mode-badge" style="background:rgba(151,196,89,.1);color:var(--green);border:1px solid rgba(151,196,89,.3);"><i class="ti ti-cpu"></i> Local NLP</span>
+              </div>
+            </div>
+          </div>
+          <div class="suggestion-chips" id="chips">
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-message" style="font-size:11px;margin-right:4px;"></i>Who messaged me?</div>
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-chart-bar" style="font-size:11px;margin-right:4px;"></i>Show my analytics</div>
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-files" style="font-size:11px;margin-right:4px;"></i>List my files</div>
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-bulb" style="font-size:11px;margin-right:4px;"></i>How to get more scans?</div>
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-users" style="font-size:11px;margin-right:4px;"></i>Show my contacts</div>
+            <div class="chip" onclick="sendChip(this)"><i class="ti ti-cloud" style="font-size:11px;margin-right:4px;"></i>Storage status</div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg bot">
+              <div class="msg-av"><i class="ti ti-sparkles" style="font-size:14px"></i></div>
+              <div class="msg-bubble">Hi! I can help you with your messages, files, contacts, and analytics. What would you like to know?</div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask about your data or anything else..." onkeydown="handleKey(event)"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()"><i class="ti ti-send-2"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="screen" id="s-settings">
+        <div class="page-head">
+          <div class="page-title">Settings</div>
+          <div class="page-sub">Manage your account and preferences</div>
+        </div>
+
+        <div class="glass-card settings-section">
+          <div class="settings-title"><i class="ti ti-user-circle"></i> Profile</div>
+          <div class="settings-row"><span class="settings-key">Name</span><span class="settings-val" id="set-name">Naseer</span></div>
+          <div class="settings-row"><span class="settings-key">Email</span><span class="settings-val" id="set-email">naseer@email.com</span></div>
+          <div class="settings-row"><span class="settings-key">Location</span><span class="settings-val" id="set-loc">Dar es Salaam, TZ</span></div>
+          <div class="settings-row"><span class="settings-key">Role</span><span class="settings-val" id="set-role-display">Developer</span></div>
+          <div class="settings-row"><span class="settings-key">Plan</span><span class="plan-badge" id="set-plan">Free Engine</span></div>
+          <div class="settings-row"><span class="settings-key"></span><button class="btn-ghost" style="padding:6px 14px;font-size:12px;" onclick="openEditModal()">Edit Profile</button></div>
+        </div>
+
+        <div class="glass-card settings-section">
+          <div class="settings-title"><i class="ti ti-sparkles"></i> AI Assistant</div>
+          <div class="settings-row"><span class="settings-key">Status</span><span class="settings-val" id="ai-status-label" style="color:var(--green)">Active</span></div>
+          <div class="settings-row"><span class="settings-key">Mode</span><span class="settings-val" id="ai-mode-label">Local Data</span></div>
+          <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+            <span class="settings-key">Cloud API Key</span>
+            <div class="key-input-wrap" style="width:100%;">
+              <input id="key-input-settings" type="password" placeholder="Enter OpenRouter key for cloud AI" style="margin:0;">
+              <button class="key-connect-btn" onclick="saveKeyFromSettings()">Save</button>
+            </div>
+            <span style="font-size:11px;color:var(--faint);">Free at <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--liquid-3);text-decoration:none;">openrouter.ai</a> · <span style="color:var(--liquid-2);cursor:pointer;" onclick="clearAIKey()">Remove</span></span>
+          </div>
+        </div>
+
+        <div class="glass-card settings-section">
+          <div class="settings-title"><i class="ti ti-info-circle"></i> About</div>
+          <div class="settings-row"><span class="settings-key">Version</span><span class="settings-val">1.0.0</span></div>
+          <div class="settings-row"><span class="settings-key">Database</span><span class="settings-val" style="color:var(--green);">SQLite Connected</span></div>
+          <div class="settings-row"><span class="settings-key">Storage</span><span class="settings-val" id="set-storage-info">0 MB / 1 GB</span></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
